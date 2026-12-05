@@ -8,9 +8,9 @@
     <SolidColorBrush x:Key="CardHoverBrush" Color="#1A2231"/>
     <SolidColorBrush x:Key="InputBrush" Color="#0F141D"/>
     <SolidColorBrush x:Key="LineBrush" Color="#222B3B"/>
-    <SolidColorBrush x:Key="TextBrush" Color="#F1F5FF"/>
-    <SolidColorBrush x:Key="MutedBrush" Color="#8C97AC"/>
-    <SolidColorBrush x:Key="DimBrush" Color="#5D677C"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="DimBrush" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="AccentBrush" Color="#6C8CFF"/>
     <SolidColorBrush x:Key="AccentHoverBrush" Color="#8AA4FF"/>
     <SolidColorBrush x:Key="AccentSoftBrush" Color="#3B4A8C"/>
@@ -54,7 +54,7 @@
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
     <Style x:Key="Caption" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="11.5"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{StaticResource DimBrush}"/>
     </Style>
@@ -92,7 +92,7 @@
                             <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Bd" Property="Opacity" Value="0.35"/>
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.65"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -123,7 +123,7 @@
                             <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Bd" Property="Opacity" Value="0.35"/>
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.65"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
