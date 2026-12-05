@@ -154,7 +154,7 @@
                                        Foreground="{StaticResource MutedBrush}" Margin="8,0,0,0"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="Zalt 1.3.2 · zapret2" FontSize="10.5" Foreground="{StaticResource DimBrush}"
+                    <TextBlock Text="Zalt 1.3.3 · zapret2" FontSize="10.5" Foreground="{StaticResource DimBrush}"
                                Margin="4,10,0,0"/>
                 </StackPanel>
             </Grid>
@@ -305,6 +305,11 @@
                          ItemContainerStyle="{StaticResource StrategyItem}"
                          SelectionChanged="StrategiesList_SelectionChanged"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2"/>
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <Grid>
@@ -313,22 +318,22 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="38" Height="38" CornerRadius="11"
+                                <Border Width="30" Height="30" CornerRadius="9"
                                         Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Initial}" FontSize="15" FontWeight="Bold"
+                                    <TextBlock Text="{Binding Initial}" FontSize="12" FontWeight="Bold"
                                                Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
-                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="14"
+                                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="12.5"
                                                Foreground="{StaticResource TextBrush}"/>
-                                    <TextBlock Text="{Binding FileName}" FontSize="11" FontWeight="Medium"
+                                    <TextBlock Text="{Binding FileName}" FontSize="10" FontWeight="Medium"
                                                Foreground="{StaticResource MutedBrush}" Margin="0,2,0,0"/>
                                 </StackPanel>
-                                <Border x:Name="SelectionRing" Grid.Column="2" Width="22" Height="22" CornerRadius="11"
+                                <Border x:Name="SelectionRing" Grid.Column="2" Width="18" Height="18" CornerRadius="9"
                                         BorderThickness="1.5" BorderBrush="{DynamicResource LineBrush}"
-                                        VerticalAlignment="Center" Margin="10,0,0,0">
+                                        VerticalAlignment="Center" Margin="8,0,0,0">
                                     <TextBlock x:Name="SelectionCheck" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets"
-                                               FontSize="10" Foreground="Transparent" HorizontalAlignment="Center"
+                                               FontSize="8" Foreground="Transparent" HorizontalAlignment="Center"
                                                VerticalAlignment="Center"/>
                                 </Border>
                             </Grid>
