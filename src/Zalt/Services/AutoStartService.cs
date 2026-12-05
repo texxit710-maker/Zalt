@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Text;
 
 namespace Zalt.Services;
@@ -13,7 +13,7 @@ public sealed class AutoStartService
     {
         var exe = exePath ?? Environment.ProcessPath;
         if (string.IsNullOrWhiteSpace(exe))
-            return (false, "РќРµ СѓРґР°Р»РѕСЃСЊ РѕРїСЂРµРґРµР»РёС‚СЊ РїСѓС‚СЊ Рє Zalt.exe");
+            return (false, "Не удалось определить путь к Zalt.exe");
 
         var result = Run($"/Create /F /SC ONLOGON /RL HIGHEST /TN \"{TaskName}\" /TR \"\\\"{exe}\\\" --autostart\"");
         return (result.Code == 0, result.Output);
@@ -39,7 +39,7 @@ public sealed class AutoStartService
                 StandardErrorEncoding = Encoding.UTF8,
             });
 
-            if (p is null) return (-1, "schtasks РЅРµ Р·Р°РїСѓСЃС‚РёР»СЃСЏ");
+            if (p is null) return (-1, "schtasks не запустился");
 
             var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
             p.WaitForExit(8000);

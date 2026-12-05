@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Zalt" Width="1140" Height="730" MinWidth="1000" MinHeight="640"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        Background="{DynamicResource BgBrush}" Foreground="{StaticResource TextBrush}"
         FontFamily="{StaticResource UiFont}"
         UseLayoutRounding="True" SnapsToDevicePixels="True">
 
@@ -13,9 +13,13 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
+        <Ellipse Width="900" Height="900" HorizontalAlignment="Right" VerticalAlignment="Top"
+                 Margin="0,-500,-320,0" Fill="{DynamicResource AccentGradient}" Opacity="0.06"
+                 IsHitTestVisible="False"/>
+
         <!-- Sidebar -->
-        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}"
-                BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0"
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}"
+                BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0"
                 Padding="16,20,16,16">
             <Grid>
                 <Grid.RowDefinitions>
@@ -26,7 +30,7 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Orientation="Horizontal" Margin="4,2,0,0">
-                    <Border Width="38" Height="38" CornerRadius="12" Background="{StaticResource AccentGradient}">
+                    <Border Width="38" Height="38" CornerRadius="12" Background="{DynamicResource AccentGradient}">
                         <TextBlock Text="Z" FontSize="20" FontWeight="Bold" Foreground="White"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
@@ -58,6 +62,13 @@
                             <TextBlock Text="Автотест" FontSize="13.5"/>
                         </StackPanel>
                     </RadioButton>
+                    <RadioButton x:Name="NavLists" Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Списки"
+                                 Tag="lists" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="26"/>
+                            <TextBlock Text="Списки" FontSize="13.5"/>
+                        </StackPanel>
+                    </RadioButton>
                     <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Настройки"
                                  Tag="settings" Checked="Nav_Checked">
                         <StackPanel Orientation="Horizontal">
@@ -69,7 +80,7 @@
 
                 <StackPanel Grid.Row="3">
                     <Border Background="#11151F" CornerRadius="10" Padding="10,8"
-                            BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                            BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
                         <StackPanel Orientation="Horizontal">
                             <Ellipse x:Name="SideStatusDot" Width="8" Height="8" Fill="{StaticResource MutedBrush}"
                                      VerticalAlignment="Center"/>
@@ -77,7 +88,7 @@
                                        Foreground="{StaticResource MutedBrush}" Margin="8,0,0,0"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="Zalt 1.0 · zapret2" FontSize="10.5" Foreground="{StaticResource DimBrush}"
+                    <TextBlock Text="Zalt 1.1 · zapret2" FontSize="10.5" Foreground="{StaticResource DimBrush}"
                                Margin="4,10,0,0"/>
                 </StackPanel>
             </Grid>
@@ -254,6 +265,133 @@
                 </StackPanel>
             </Grid>
 
+            <!-- LISTS -->
+            <Grid x:Name="ListsPage" Visibility="Collapsed" Margin="32,26,32,26">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H1}" Text="Списки сайтов"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,16"
+                               Text="Добавляйте домены в обход или в исключения. Это файлы list-general-user.txt и list-exclude-user.txt в папке zapret."/>
+                </StackPanel>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Style="{StaticResource Card}" Grid.Column="0" Padding="16">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="GeneralListTitle" Style="{StaticResource H2}" Text="В обход"/>
+                                <TextBlock Style="{StaticResource Muted}" FontSize="11.5" Margin="0,3,0,0"
+                                           Text="Сайты, которые должны открываться через zapret"/>
+                            </StackPanel>
+                            <Grid Grid.Row="1" Margin="0,10,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="GeneralDomainBox" Style="{StaticResource InputBox}" Height="38"
+                                         AutomationProperties.Name="Домен в обход"/>
+                                <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Добавить"
+                                        Margin="6,0,0,0" Padding="14,8" AutomationProperties.Name="Добавить в обход" Click="AddGeneralDomain_Click"/>
+                            </Grid>
+                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="GeneralDomainList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource InputBrush}" CornerRadius="8" Padding="10,6"
+                                                    Margin="0,0,0,6" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding}" FontSize="12.5" VerticalAlignment="Center"/>
+                                                    <Button Grid.Column="1" Style="{StaticResource SubtleButton}" Content="✕"
+                                                            Tag="{Binding}" Click="RemoveGeneralDomain_Click" Padding="6,2" Margin="6,0,0,0"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Grid.Column="2" Padding="16">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="ExcludeListTitle" Style="{StaticResource H2}" Text="Исключения"/>
+                                <TextBlock Style="{StaticResource Muted}" FontSize="11.5" Margin="0,3,0,0"
+                                           Text="Сайты, которые zapret не трогает"/>
+                            </StackPanel>
+                            <Grid Grid.Row="1" Margin="0,10,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="ExcludeDomainBox" Style="{StaticResource InputBox}" Height="38"
+                                         AutomationProperties.Name="Домен в исключения"/>
+                                <Button Grid.Column="1" Style="{StaticResource PrimaryButton}" Content="Добавить"
+                                        Margin="6,0,0,0" Padding="14,8" AutomationProperties.Name="Добавить в исключения" Click="AddExcludeDomain_Click"/>
+                            </Grid>
+                            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl x:Name="ExcludeDomainList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource InputBrush}" CornerRadius="8" Padding="10,6"
+                                                    Margin="0,0,0,6" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding}" FontSize="12.5" VerticalAlignment="Center"/>
+                                                    <Button Grid.Column="1" Style="{StaticResource SubtleButton}" Content="✕"
+                                                            Tag="{Binding}" Click="RemoveExcludeDomain_Click" Padding="6,2" Margin="6,0,0,0"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <Grid Grid.Row="2" Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="RestartListsBtn" Style="{StaticResource GhostButton}" Content="Перезапустить обход"
+                            Click="RestartLists_Click"/>
+                    <TextBlock x:Name="ListsHint" Grid.Column="1" Style="{StaticResource Muted}" VerticalAlignment="Center"
+                               Margin="14,0,0,0"/>
+                    <Button Grid.Column="2" Style="{StaticResource SubtleButton}" Content="Открыть папку списков"
+                            Click="OpenListsFolder_Click"/>
+                </Grid>
+            </Grid>
+
             <!-- TEST -->
             <Grid x:Name="TestPage" Visibility="Collapsed" Margin="32,26,32,26">
                 <Grid.RowDefinitions>
@@ -326,7 +464,7 @@
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsBest}" Value="True">
                                                     <Setter Property="Background" Value="#1A2233"/>
-                                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -388,8 +526,8 @@
                             <TextBlock Style="{StaticResource H2}" Text="Движок zapret"/>
                             <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,12"
                                        Text="Zalt управляет дистрибутивом Flowseal (ядро zapret2, winws2.exe)."/>
-                            <Border Background="{StaticResource InputBrush}" CornerRadius="10" Padding="12,10"
-                                    BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                            <Border Background="{DynamicResource InputBrush}" CornerRadius="10" Padding="12,10"
+                                    BorderBrush="{DynamicResource LineBrush}" BorderThickness="1">
                                 <TextBlock x:Name="SettingsPathText" Text="—" FontFamily="{StaticResource MonoFont}"
                                            FontSize="11.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
                             </Border>
@@ -436,7 +574,7 @@
                                 <CheckBox x:Name="CloseToTrayToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
                                           VerticalAlignment="Center" Checked="CloseToTray_Checked" Unchecked="CloseToTray_Unchecked"/>
                             </Grid>
-                            <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,4"/>
+                            <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,4"/>
                             <Grid Margin="0,8,0,4">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -449,6 +587,18 @@
                                 <CheckBox x:Name="StartMinimizedToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
                                           VerticalAlignment="Center" Checked="StartMinimized_Checked" Unchecked="StartMinimized_Unchecked"/>
                             </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Внешний вид"/>
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,14"
+                                       Text="Акцентный цвет и стиль фона. Применяется сразу."/>
+                            <TextBlock Style="{StaticResource Caption}" Text="АКЦЕНТ"/>
+                            <WrapPanel x:Name="AccentPanel" Margin="0,8,0,14"/>
+                            <TextBlock Style="{StaticResource Caption}" Text="ФОН"/>
+                            <WrapPanel x:Name="BackdropPanel" Margin="0,8,0,0"/>
                         </StackPanel>
                     </Border>
 
@@ -467,7 +617,7 @@
                     </Border>
 
                     <TextBlock Style="{StaticResource Muted}" Margin="2,18,0,0"
-                               Text="Zalt 1.0 · WPF / .NET 10 · движок zapret2 (Flowseal). Zalt не меняет файлы движка, а запускает его стратегии."/>
+                               Text="Zalt 1.1 · WPF / .NET 10 · движок zapret2 (Flowseal). Zalt не меняет файлы движка, а запускает его стратегии."/>
                 </StackPanel>
             </ScrollViewer>
         </Grid>

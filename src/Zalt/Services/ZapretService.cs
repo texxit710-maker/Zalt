@@ -1,10 +1,11 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Win32;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using Zalt.Models;
 
@@ -81,21 +82,73 @@ public sealed class ZapretService
                 }
                 catch
                 {
-                    // Process vanished or access denied вЂ” ignore.
+                    // Process vanished or access denied — ignore.
                 }
             }
         }
         return result;
     }
 
+    private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr FindWindow(string? lpClassName, string? lpWindowName);
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr hWnd, StringBuilder lpString, int nMaxCount);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
+
+    private static void HideStrategyConsole(string fileName)
+    {
+        var title = "zapret: " + Path.GetFileNameWithoutExtension(fileName);
+
+        for (var attempt = 0; attempt < 25; attempt++)
+        {
+            var hwnd = FindWindow(null, title);
+            if (hwnd != IntPtr.Zero)
+            {
+                ShowWindow(hwnd, 0);
+                Log.Write($"hid console window: {title}");
+                return;
+            }
+
+            Thread.Sleep(100);
+        }
+
+        EnumWindows((h, _) =>
+        {
+            var className = new StringBuilder(64);
+            GetClassName(h, className, 64);
+            if (className.ToString() != "ConsoleWindowClass") return true;
+
+            var text = new StringBuilder(256);
+            GetWindowText(h, text, 256);
+            var windowTitle = text.ToString();
+            if (windowTitle.StartsWith("zapret:", StringComparison.OrdinalIgnoreCase))
+            {
+                ShowWindow(h, 0);
+                Log.Write($"hid console window (fallback): {windowTitle}");
+            }
+
+            return true;
+        }, IntPtr.Zero);
+    }
     public async Task<(bool Ok, string Log)> StartAsync(string fileName, CancellationToken ct = default)
     {
         if (!IsInstalled || Dir is null)
-            return (false, "Zapret РЅРµ СѓСЃС‚Р°РЅРѕРІР»РµРЅ.");
+            return (false, "Zapret не установлен.");
 
         var fullPath = Path.Combine(Dir, fileName);
         if (!File.Exists(fullPath))
-            return (false, $"Р¤Р°Р№Р» СЃС‚СЂР°С‚РµРіРёРё РЅРµ РЅР°Р№РґРµРЅ: {fileName}");
+            return (false, $"Файл стратегии не найден: {fileName}");
 
         Stop();
 
@@ -136,6 +189,7 @@ public sealed class ZapretService
             ct.ThrowIfCancellationRequested();
             if (IsRunning)
             {
+                HideStrategyConsole(fileName);
                 await Task.Delay(450, ct);
                 Log.Write($"started strategy {fileName}");
                 return (true, Tail(log));
@@ -199,7 +253,7 @@ public sealed class ZapretService
         }
         catch
         {
-            // Registry unavailable — treat as no service.
+            // Registry unavailable � treat as no service.
         }
 
         if (!exists) return new ServiceInfo(false, false, null);
@@ -283,7 +337,7 @@ public sealed class ZapretService
         }
 
         if (string.IsNullOrWhiteSpace(url))
-            throw new InvalidOperationException("Р’ РїРѕСЃР»РµРґРЅРµРј СЂРµР»РёР·Рµ Flowseal РЅРµ РЅР°Р№РґРµРЅ zip-Р°СЂС…РёРІ.");
+            throw new InvalidOperationException("В последнем релизе Flowseal не найден zip-архив.");
 
         var tempZip = Path.Combine(Path.GetTempPath(), $"zalt-{Guid.NewGuid():N}.zip");
         var tempDir = Path.Combine(Path.GetTempPath(), $"zalt-{Guid.NewGuid():N}");
@@ -311,7 +365,7 @@ public sealed class ZapretService
             ZipFile.ExtractToDirectory(tempZip, tempDir);
 
             var root = FindZapretRoot(tempDir)
-                       ?? throw new InvalidOperationException("Р’ Р°СЂС…РёРІРµ РЅРµ РЅР°Р№РґРµРЅ bin\\winws2.exe.");
+                       ?? throw new InvalidOperationException("В архиве не найден bin\\winws2.exe.");
 
             Stop();
             if (System.IO.Directory.Exists(ManagedDir)) System.IO.Directory.Delete(ManagedDir, true);

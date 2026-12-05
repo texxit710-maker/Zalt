@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Net.Http;
 using System.Text.RegularExpressions;
 using Zalt.Models;
@@ -116,7 +116,7 @@ public sealed class TestRunner
             {
                 Strategy = strategy,
                 Started = false,
-                Error = string.IsNullOrWhiteSpace(log) ? "winws2 РЅРµ Р·Р°РїСѓСЃС‚РёР»СЃСЏ" : Shorten(log, 300),
+                Error = string.IsNullOrWhiteSpace(log) ? "winws2 не запустился" : Shorten(log, 300),
             };
         }
 
@@ -153,7 +153,7 @@ public sealed class TestRunner
         }
         catch (TaskCanceledException)
         {
-            return new TargetResult(target.Group, target.Name, false, "С‚Р°Р№РјР°СѓС‚");
+            return new TargetResult(target.Group, target.Name, false, "таймаут");
         }
         catch (HttpRequestException ex)
         {
@@ -180,6 +180,6 @@ public sealed class TestRunner
     private static string Shorten(string text, int max)
     {
         var flat = text.Replace("\r", " ").Replace("\n", " ").Trim();
-        return flat.Length <= max ? flat : flat[..max] + "вЂ¦";
+        return flat.Length <= max ? flat : flat[..max] + "…";
     }
 }

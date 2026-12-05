@@ -40,16 +40,35 @@ public partial class MainWindow : Window
     private System.Windows.Forms.NotifyIcon? _tray;
     private System.Windows.Forms.ToolStripMenuItem? _trayToggle;
 
+    private readonly ObservableCollection<string> _generalDomains = new();
+    private readonly ObservableCollection<string> _excludeDomains = new();
+    private bool _suppressTheme;
+    private bool _lastRunning;
+
+
     public MainWindow(bool startHidden = false)
     {
         _startHidden = startHidden;
         InitializeComponent();
+
+        if (_startHidden)
+        {
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = -32000;
+            Top = -32000;
+            ShowInTaskbar = false;
+        }
 
         _zapret = new ZapretService(_settings);
         _runner = new TestRunner(_zapret);
         _zapret.UsePortableIfPresent();
 
         TestResults.ItemsSource = _testRows;
+        GeneralDomainList.ItemsSource = _generalDomains;
+        ExcludeDomainList.ItemsSource = _excludeDomains;
+
+        ThemeService.Apply(_settings.Current.AccentKey, _settings.Current.BackdropKey);
+        BuildThemePickers();
 
         _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
         _statusTimer.Tick += (_, _) => RefreshStatus();
@@ -68,6 +87,15 @@ public partial class MainWindow : Window
     {
         InitTray();
 
+        if (_settings.Current.AutoStart)
+        {
+            var (autostartOk, autostartOutput) = _autoStart.Enable();
+            if (!autostartOk)
+            {
+                Log.Write($"autostart refresh failed: {autostartOutput}");
+            }
+        }
+
         if (!_startHidden && !_settings.Current.StartMinimized)
         {
             ShowInTaskbar = true;
@@ -77,12 +105,26 @@ public partial class MainWindow : Window
 
         if (_startHidden || _settings.Current.StartMinimized)
         {
+            if (_startHidden) _trayHintShown = true;
             HideToTray();
         }
 
-        if (_startHidden && !string.IsNullOrEmpty(_settings.Current.SelectedStrategy))
+        if (_startHidden)
         {
-            _ = StartSelectedAsync();
+            if (string.IsNullOrEmpty(_settings.Current.SelectedStrategy))
+            {
+                var first = _zapret.GetStrategies().FirstOrDefault();
+                if (first is not null)
+                {
+                    _settings.Current.SelectedStrategy = first.FileName;
+                    _settings.Save();
+                }
+            }
+
+            if (!string.IsNullOrEmpty(_settings.Current.SelectedStrategy))
+            {
+                _ = StartSelectedAsync();
+            }
         }
     }
 
@@ -118,18 +160,32 @@ public partial class MainWindow : Window
 
         HomePage.Visibility = tag == "home" ? Visibility.Visible : Visibility.Collapsed;
         StrategiesPage.Visibility = tag == "strategies" ? Visibility.Visible : Visibility.Collapsed;
+        ListsPage.Visibility = tag == "lists" ? Visibility.Visible : Visibility.Collapsed;
         TestPage.Visibility = tag == "test" ? Visibility.Visible : Visibility.Collapsed;
         SettingsPage.Visibility = tag == "settings" ? Visibility.Visible : Visibility.Collapsed;
 
         _suppressEvents = true;
         NavHome.IsChecked = tag == "home";
         NavStrategies.IsChecked = tag == "strategies";
+        NavLists.IsChecked = tag == "lists";
         NavTest.IsChecked = tag == "test";
         NavSettings.IsChecked = tag == "settings";
         _suppressEvents = false;
 
         if (tag == "strategies") ReloadStrategies();
+        if (tag == "lists") LoadSiteLists();
         if (tag == "home" || tag == "test") RefreshStatus();
+
+        FrameworkElement? page = tag switch
+        {
+            "home" => HomePage,
+            "strategies" => StrategiesPage,
+            "lists" => ListsPage,
+            "test" => TestPage,
+            "settings" => SettingsPage,
+            _ => null,
+        };
+        if (page is not null) AnimatePage(page);
     }
 
     private void ChooseStrategy_Click(object sender, RoutedEventArgs e) => ShowPage("strategies");
@@ -261,6 +317,17 @@ public partial class MainWindow : Window
 
         if (_trayToggle is not null)
             _trayToggle.Text = running ? "Выключить обход" : "Включить обход";
+
+        RestartListsBtn.IsEnabled = running;
+
+        if (running != _lastRunning)
+        {
+            _lastRunning = running;
+            var fade = new System.Windows.Media.Animation.DoubleAnimation(
+                0.25, 1, TimeSpan.FromMilliseconds(260));
+            HomeStatusText.BeginAnimation(UIElement.OpacityProperty, fade);
+            HomeStatusDot.BeginAnimation(UIElement.OpacityProperty, fade);
+        }
     }
 
     private Brush BrushFrom(string key) => (Brush)FindResource(key);
@@ -313,6 +380,9 @@ public partial class MainWindow : Window
             if (_startHidden)
             {
                 Log.Write("autostart skipped: external zapret service is running");
+                _tray?.ShowBalloonTip(3500, "Zalt",
+                    "Служба zapret уже работает — обход Zalt не включён.",
+                    System.Windows.Forms.ToolTipIcon.Warning);
                 return;
             }
 
@@ -360,15 +430,39 @@ public partial class MainWindow : Window
                 _settings.Current.SelectedStrategy = strategy.FileName;
                 _settings.Save();
                 StrategyHint.Text = $"Запущено: {strategy.DisplayName}";
+
+                if (_startHidden)
+                {
+                    Log.Write($"autostart: bypass enabled with {strategy.DisplayName}");
+                    _tray?.ShowBalloonTip(3500, "Zalt",
+                        $"Обход включён: {strategy.DisplayName}",
+                        System.Windows.Forms.ToolTipIcon.Info);
+                }
             }
             else
             {
-                ShowError("Не удалось запустить стратегию.\n\n" + log);
+                if (_startHidden)
+                {
+                    Log.Write($"autostart: failed to start {strategy.FileName}: {log}");
+                    _tray?.ShowBalloonTip(3500, "Zalt", "Не удалось включить обход — откройте Zalt.",
+                        System.Windows.Forms.ToolTipIcon.Warning);
+                }
+                else
+                {
+                    ShowError("Не удалось запустить стратегию.\n\n" + log);
+                }
             }
         }
         catch (Exception ex)
         {
-            ShowError("Ошибка запуска: " + ex.Message);
+            if (_startHidden)
+            {
+                Log.Write($"autostart failed: {ex.Message}");
+            }
+            else
+            {
+                ShowError("Ошибка запуска: " + ex.Message);
+            }
         }
         finally
         {
@@ -592,6 +686,249 @@ public partial class MainWindow : Window
         }
 
         Process.Start(new ProcessStartInfo(Log.FilePath) { UseShellExecute = true });
+    }
+
+    // ---------- Theme ----------
+
+    private void BuildThemePickers()
+    {
+        _suppressTheme = true;
+
+        foreach (var accent in ThemeService.Accents)
+        {
+            var swatch = new System.Windows.Controls.RadioButton
+            {
+                Style = (Style)FindResource("Swatch"),
+                Background = new SolidColorBrush(accent.Accent),
+                Tag = accent.Key,
+                ToolTip = accent.Name,
+                Margin = new Thickness(0, 0, 8, 0),
+                IsChecked = accent.Key == _settings.Current.AccentKey,
+            };
+            System.Windows.Automation.AutomationProperties.SetName(swatch, accent.Name);
+            swatch.Checked += AccentSwatch_Checked;
+            AccentPanel.Children.Add(swatch);
+        }
+
+        foreach (var backdrop in ThemeService.Backdrops)
+        {
+            var chip = new System.Windows.Controls.RadioButton
+            {
+                Style = (Style)FindResource("ThemeChip"),
+                Content = backdrop.Name,
+                Tag = backdrop.Key,
+                IsChecked = backdrop.Key == _settings.Current.BackdropKey,
+            };
+            chip.Checked += BackdropChip_Checked;
+            BackdropPanel.Children.Add(chip);
+        }
+
+        _suppressTheme = false;
+    }
+
+    private void AccentSwatch_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_suppressTheme) return;
+        if (sender is System.Windows.Controls.RadioButton { Tag: string key })
+        {
+            _settings.Current.AccentKey = key;
+            _settings.Save();
+            ThemeService.Apply(key, _settings.Current.BackdropKey);
+        }
+    }
+
+    private void BackdropChip_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_suppressTheme) return;
+        if (sender is System.Windows.Controls.RadioButton { Tag: string key })
+        {
+            _settings.Current.BackdropKey = key;
+            _settings.Save();
+            ThemeService.Apply(_settings.Current.AccentKey, key);
+        }
+    }
+
+    private static void AnimatePage(FrameworkElement page)
+    {
+        page.Opacity = 0;
+        var transform = new TranslateTransform(0, 10);
+        page.RenderTransform = transform;
+
+        var easing = new System.Windows.Media.Animation.CubicEase
+        {
+            EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut,
+        };
+
+        var fade = new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180))
+        {
+            EasingFunction = easing,
+        };
+        var slide = new System.Windows.Media.Animation.DoubleAnimation(10, 0, TimeSpan.FromMilliseconds(180))
+        {
+            EasingFunction = easing,
+        };
+
+        page.BeginAnimation(UIElement.OpacityProperty, fade);
+        transform.BeginAnimation(TranslateTransform.YProperty, slide);
+    }
+
+    // ---------- Site lists ----------
+
+    private string? GeneralUserListPath =>
+        _zapret.Dir is null ? null : Path.Combine(_zapret.Dir, "lists", "list-general-user.txt");
+
+    private string? ExcludeUserListPath =>
+        _zapret.Dir is null ? null : Path.Combine(_zapret.Dir, "lists", "list-exclude-user.txt");
+
+    private void LoadSiteLists()
+    {
+        _generalDomains.Clear();
+        foreach (var domain in ReadDomains(GeneralUserListPath)) _generalDomains.Add(domain);
+
+        _excludeDomains.Clear();
+        foreach (var domain in ReadDomains(ExcludeUserListPath)) _excludeDomains.Add(domain);
+
+        GeneralListTitle.Text = $"В обход · {_generalDomains.Count}";
+        ExcludeListTitle.Text = $"Исключения · {_excludeDomains.Count}";
+        RestartListsBtn.IsEnabled = _zapret.IsRunning;
+        ListsHint.Text = _zapret.IsInstalled
+            ? (_zapret.IsRunning
+                ? "Изменения применятся после перезапуска обхода."
+                : "Изменения применятся при следующем включении обхода.")
+            : "Сначала установите zapret.";
+    }
+
+    private static List<string> ReadDomains(string? path)
+    {
+        var domains = new List<string>();
+        if (path is null || !File.Exists(path)) return domains;
+
+        foreach (var raw in File.ReadAllLines(path))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0 || line.StartsWith("#")) continue;
+            if (!domains.Contains(line, StringComparer.OrdinalIgnoreCase)) domains.Add(line);
+        }
+
+        return domains;
+    }
+
+    private static void SaveDomains(string? path, IEnumerable<string> domains)
+    {
+        if (path is null) return;
+
+        var directory = Path.GetDirectoryName(path);
+        if (directory is not null) Directory.CreateDirectory(directory);
+
+        var comments = File.Exists(path)
+            ? File.ReadAllLines(path).Where(l => l.TrimStart().StartsWith("#")).ToList()
+            : new List<string>();
+        if (comments.Count == 0) comments.Add("# Never leave this file empty");
+
+        var lines = comments.Concat(domains).ToList();
+        File.WriteAllText(path, string.Join(Environment.NewLine, lines) + Environment.NewLine,
+            new System.Text.UTF8Encoding(false));
+    }
+
+    private void AddGeneralDomain_Click(object sender, RoutedEventArgs e) =>
+        AddDomain(GeneralDomainBox, _generalDomains, GeneralUserListPath, GeneralListTitle, "В обход");
+
+    private void AddExcludeDomain_Click(object sender, RoutedEventArgs e) =>
+        AddDomain(ExcludeDomainBox, _excludeDomains, ExcludeUserListPath, ExcludeListTitle, "Исключения");
+
+    private void AddDomain(System.Windows.Controls.TextBox box, ObservableCollection<string> domains, string? path, TextBlock title, string prefix)
+    {
+        if (!_zapret.IsInstalled)
+        {
+            ShowError("Сначала установите zapret.");
+            return;
+        }
+
+        var domain = SiteListService.NormalizeDomain(box.Text);
+        if (domain is null)
+        {
+            ShowError("Не похоже на домен.\n\nПример: example.com или https://example.com/page");
+            return;
+        }
+
+        if (domains.Any(d => string.Equals(d, domain, StringComparison.OrdinalIgnoreCase)))
+        {
+            box.Clear();
+            ListsHint.Text = "Такой домен уже есть в списке.";
+            return;
+        }
+
+        domains.Add(domain);
+        SaveDomains(path, domains);
+        title.Text = $"{prefix} · {domains.Count}";
+        box.Clear();
+        MarkListsDirty();
+    }
+
+    private void RemoveGeneralDomain_Click(object sender, RoutedEventArgs e) =>
+        RemoveDomain(sender, _generalDomains, GeneralUserListPath, GeneralListTitle, "В обход");
+
+    private void RemoveExcludeDomain_Click(object sender, RoutedEventArgs e) =>
+        RemoveDomain(sender, _excludeDomains, ExcludeUserListPath, ExcludeListTitle, "Исключения");
+
+    private void RemoveDomain(object sender, ObservableCollection<string> domains, string? path, TextBlock title, string prefix)
+    {
+        if (sender is not System.Windows.Controls.Button { Tag: string domain }) return;
+
+        domains.Remove(domain);
+        SaveDomains(path, domains);
+        title.Text = $"{prefix} · {domains.Count}";
+        MarkListsDirty();
+    }
+
+    private void MarkListsDirty()
+    {
+        ListsHint.Text = _zapret.IsRunning
+            ? "Сохранено. Перезапустите обход, чтобы применить изменения."
+            : "Сохранено. Изменения применятся при следующем включении обхода.";
+        RestartListsBtn.IsEnabled = _zapret.IsRunning;
+    }
+
+    private async void RestartLists_Click(object sender, RoutedEventArgs e)
+    {
+        var strategy = SelectedStrategy();
+        if (strategy is null)
+        {
+            ShowError("Сначала выберите стратегию.");
+            return;
+        }
+
+        SetBusy(true);
+        try
+        {
+            var (ok, log) = await _zapret.StartAsync(strategy.FileName);
+            if (ok)
+            {
+                ListsHint.Text = "Обход перезапущен — списки применены.";
+            }
+            else
+            {
+                ListsHint.Text = "Не удалось перезапустить обход.";
+                ShowError("Не удалось перезапустить обход.\n\n" + log);
+            }
+        }
+        finally
+        {
+            SetBusy(false);
+            RefreshStatus();
+        }
+    }
+
+    private void OpenListsFolder_Click(object sender, RoutedEventArgs e)
+    {
+        var directory = _zapret.Dir is null ? null : Path.Combine(_zapret.Dir, "lists");
+        if (directory is null || !Directory.Exists(directory))
+        {
+            ShowError("Папка списков не найдена.");
+            return;
+        }
+
+        Process.Start(new ProcessStartInfo("explorer.exe", directory) { UseShellExecute = true });
     }
 
     // ---------- Tests ----------

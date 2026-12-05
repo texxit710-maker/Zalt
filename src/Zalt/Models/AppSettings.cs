@@ -1,4 +1,4 @@
-namespace Zalt.Models;
+﻿namespace Zalt.Models;
 
 public sealed class AppSettings
 {
@@ -7,4 +7,6 @@ public sealed class AppSettings
     public bool AutoStart { get; set; }
     public bool CloseToTray { get; set; } = true;
     public bool StartMinimized { get; set; }
+    public string AccentKey { get; set; } = "aurora";
+    public string BackdropKey { get; set; } = "night";
 }
