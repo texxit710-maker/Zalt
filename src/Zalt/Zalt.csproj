@@ -11,7 +11,7 @@
     <ApplicationIcon>zalt.ico</ApplicationIcon>
     <AssemblyName>Zalt</AssemblyName>
     <RootNamespace>Zalt</RootNamespace>
-    <Version>1.3.1</Version>
+    <Version>1.3.2</Version>
     <Product>Zalt</Product>
     <NoWarn>WFO0003</NoWarn>
     <Description>Zalt — zapret manager for Windows</Description>
