@@ -1,0 +1,475 @@
+﻿<Window x:Class="Zalt.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Zalt" Width="1140" Height="730" MinWidth="1000" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="{StaticResource UiFont}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="236"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}"
+                BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0"
+                Padding="16,20,16,16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Orientation="Horizontal" Margin="4,2,0,0">
+                    <Border Width="38" Height="38" CornerRadius="12" Background="{StaticResource AccentGradient}">
+                        <TextBlock Text="Z" FontSize="20" FontWeight="Bold" Foreground="White"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="12,1,0,0">
+                        <TextBlock Text="Zalt" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Text="zapret manager" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Margin="0,26,0,0">
+                    <RadioButton x:Name="NavHome" Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Обзор"
+                                 Tag="home" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="26"/>
+                            <TextBlock Text="Обзор" FontSize="13.5"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavStrategies" Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Стратегии"
+                                 Tag="strategies" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8FD;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="26"/>
+                            <TextBlock Text="Стратегии" FontSize="13.5"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavTest" Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Автотест"
+                                 Tag="test" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="26"/>
+                            <TextBlock Text="Автотест" FontSize="13.5"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" GroupName="Nav" AutomationProperties.Name="Настройки"
+                                 Tag="settings" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="26"/>
+                            <TextBlock Text="Настройки" FontSize="13.5"/>
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+
+                <StackPanel Grid.Row="3">
+                    <Border Background="#11151F" CornerRadius="10" Padding="10,8"
+                            BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="SideStatusDot" Width="8" Height="8" Fill="{StaticResource MutedBrush}"
+                                     VerticalAlignment="Center"/>
+                            <TextBlock x:Name="SideStatusText" Text="Обход выключен" FontSize="11.5"
+                                       Foreground="{StaticResource MutedBrush}" Margin="8,0,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="Zalt 1.0 · zapret2" FontSize="10.5" Foreground="{StaticResource DimBrush}"
+                               Margin="4,10,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Pages -->
+        <Grid Grid.Column="1">
+
+            <!-- HOME -->
+            <ScrollViewer x:Name="HomePage" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="32,26,32,30">
+                    <TextBlock Style="{StaticResource H1}" Text="Обзор"/>
+                    <TextBlock Style="{StaticResource Muted}" Text="Управление обходом DPI одним кликом"
+                               Margin="0,4,0,20"/>
+
+                    <Border Style="{StaticResource Card}" Padding="26">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="HomeStatusDot" Width="10" Height="10"
+                                             Fill="{StaticResource DangerBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="HomeStatusText" Text="Обход выключен" FontSize="21"
+                                               FontWeight="SemiBold" Margin="10,0,0,0"/>
+                                </StackPanel>
+                                <TextBlock x:Name="HomeStrategyText" Text="Стратегия не выбрана"
+                                           Foreground="{StaticResource MutedBrush}" FontSize="13" Margin="0,10,0,0"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                                    <Button Style="{StaticResource PrimaryButton}" Content="Выбрать стратегию"
+                                            Click="ChooseStrategy_Click"/>
+                                    <Button Style="{StaticResource GhostButton}" Content="Автотест"
+                                            Margin="10,0,0,0" Click="GoTest_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <ToggleButton x:Name="PowerToggle" Grid.Column="1" Style="{StaticResource PowerToggle}" AutomationProperties.Name="Питание"
+                                          Click="Power_Click" ToolTip="Включить или выключить обход"/>
+                        </Grid>
+                    </Border>
+
+                    <Border x:Name="InstallCard" Style="{StaticResource Card}" Margin="0,14,0,0"
+                            Visibility="Collapsed" BorderBrush="{StaticResource WarningBrush}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="zapret не найден"/>
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,14"
+                                       Text="Скачайте движок Flowseal (zapret2) или укажите папку с уже распакованным дистрибутивом."/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="DownloadBtn" Style="{StaticResource PrimaryButton}"
+                                        Content="Скачать zapret" Click="Download_Click"/>
+                                <Button Style="{StaticResource GhostButton}" Content="Указать папку"
+                                        Margin="10,0,0,0" Click="ChooseFolder_Click"/>
+                            </StackPanel>
+                            <TextBlock x:Name="InstallStatus" Style="{StaticResource Muted}" Margin="0,12,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="ServiceCard" Style="{StaticResource Card}" Margin="0,14,0,0"
+                            Visibility="Collapsed" BorderBrush="{StaticResource WarningBrush}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Найдена чужая служба zapret"/>
+                            <TextBlock x:Name="ServiceInfoText" Style="{StaticResource Muted}" Margin="0,6,0,12"/>
+                            <Button Style="{StaticResource GhostButton}" Content="Остановить и удалить службу"
+                                    HorizontalAlignment="Left" Click="RemoveService_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Style="{StaticResource Card}" Grid.Column="0" Margin="0,0,8,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Caption}" Text="ТЕКУЩАЯ СТРАТЕГИЯ"/>
+                                <TextBlock x:Name="HomeCurrentStrategy" Text="—" FontSize="16"
+                                           FontWeight="SemiBold" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"/>
+                                <Button Style="{StaticResource SubtleButton}" Content="Сменить"
+                                        HorizontalAlignment="Left" Margin="-10,8,0,0" Click="ChooseStrategy_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Grid.Column="1" Margin="8,0,8,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Caption}" Text="АВТОЗАПУСК"/>
+                                    <TextBlock x:Name="AutoStartState" Text="Выключен" FontSize="16"
+                                               FontWeight="SemiBold" Margin="0,6,0,0"/>
+                                    <TextBlock Text="Запускать при входе в Windows" Style="{StaticResource Muted}"
+                                               FontSize="11.5" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <CheckBox x:Name="HomeAutoStartToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}" AutomationProperties.Name="Автозапуск"
+                                          VerticalAlignment="Top" Checked="AutoStart_Checked"
+                                          Unchecked="AutoStart_Unchecked"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Grid.Column="2" Margin="8,0,0,0">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Caption}" Text="АВТОТЕСТ"/>
+                                <TextBlock Text="Подобрать стратегию" FontSize="16" FontWeight="SemiBold"
+                                           Margin="0,6,0,0"/>
+                                <Button Style="{StaticResource SubtleButton}" Content="Запустить тест"
+                                        HorizontalAlignment="Left" Margin="-10,8,0,0" Click="GoTest_Click"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource Muted}" Margin="2,18,0,0"
+                               Text="Если включён VPN или другой обход — выключите его, иначе тест стратегий будет ошибаться."/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- STRATEGIES -->
+            <Grid x:Name="StrategiesPage" Visibility="Collapsed" Margin="32,26,32,26">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H1}" Text="Стратегии"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,18"
+                               Text="Выберите конфигурацию обхода. Если не работает — прогоните автотест: он переберёт все стратегии."/>
+                </StackPanel>
+
+                <Grid Grid.Row="1" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="SearchBox" Style="{StaticResource InputBox}" AutomationProperties.Name="Поиск стратегий" Height="40"
+                             TextChanged="SearchBox_TextChanged"/>
+                    <TextBlock x:Name="StrategyCountText" Grid.Column="1" Style="{StaticResource Muted}"
+                               VerticalAlignment="Center" Margin="14,0,0,0"/>
+                </Grid>
+
+                <ListBox x:Name="StrategiesList" Grid.Row="2" Background="Transparent" BorderThickness="0"
+                         ItemContainerStyle="{StaticResource StrategyItem}"
+                         SelectionChanged="StrategiesList_SelectionChanged"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13.5"/>
+                                    <TextBlock Text="{Binding FileName}" FontSize="10.5"
+                                               Foreground="{StaticResource DimBrush}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,14,0,0">
+                    <Button x:Name="ApplyStrategyBtn" Style="{StaticResource PrimaryButton}"
+                            Content="Применить и включить" Click="ApplyStrategy_Click"/>
+                    <Button x:Name="StopBtn" Style="{StaticResource GhostButton}" Content="Выключить обход"
+                            Margin="10,0,0,0" Click="Stop_Click"/>
+                    <TextBlock x:Name="StrategyHint" Style="{StaticResource Muted}" VerticalAlignment="Center"
+                               Margin="14,0,0,0"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- TEST -->
+            <Grid x:Name="TestPage" Visibility="Collapsed" Margin="32,26,32,26">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H1}" Text="Автотест"/>
+                    <TextBlock Style="{StaticResource Muted}" Margin="0,4,0,16"
+                               Text="Каждая стратегия запускается по очереди, затем проверяются Discord, YouTube, Google и Cloudflare. Занимает 2–4 минуты и может временно прервать соединение."/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
+                    <Button x:Name="StartTestBtn" Style="{StaticResource PrimaryButton}" Content="Начать тест"
+                            Click="StartTest_Click"/>
+                    <Button x:Name="CancelTestBtn" Style="{StaticResource GhostButton}" Content="Отменить"
+                            Margin="10,0,0,0" Visibility="Collapsed" Click="CancelTest_Click"/>
+                </StackPanel>
+
+                <Border Grid.Row="2" Style="{StaticResource Card}" Padding="16">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="TestProgressText" Text="Готов к запуску" FontWeight="SemiBold"
+                                       FontSize="13"/>
+                            <TextBlock x:Name="TestPercentText" Grid.Column="1" Style="{StaticResource Muted}"
+                                       Text=""/>
+                        </Grid>
+                        <ProgressBar x:Name="TestProgress" Style="{StaticResource SlimProgress}" Maximum="100"
+                                     Value="0" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="3" Padding="14,8,14,4" Margin="0,12,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="76"/>
+                            <ColumnDefinition Width="76"/>
+                            <ColumnDefinition Width="76"/>
+                            <ColumnDefinition Width="76"/>
+                            <ColumnDefinition Width="90"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Caption}" Text="СТРАТЕГИЯ"/>
+                        <TextBlock Grid.Column="1" Style="{StaticResource Caption}" Text="DISCORD" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Style="{StaticResource Caption}" Text="YOUTUBE" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Style="{StaticResource Caption}" Text="GOOGLE" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="4" Style="{StaticResource Caption}" Text="CLOUDFLARE" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="5" Style="{StaticResource Caption}" Text="СЧЁТ" HorizontalAlignment="Right"/>
+                    </Grid>
+                </Border>
+
+                <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="TestResults">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="14,10" Margin="0,2" CornerRadius="10" BorderThickness="1">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="BorderBrush" Value="Transparent"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsBest}" Value="True">
+                                                    <Setter Property="Background" Value="#1A2233"/>
+                                                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="76"/>
+                                            <ColumnDefinition Width="76"/>
+                                            <ColumnDefinition Width="76"/>
+                                            <ColumnDefinition Width="76"/>
+                                            <ColumnDefinition Width="90"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
+                                            <TextBlock Text="{Binding Sub}" FontSize="10.5"
+                                                       Foreground="{StaticResource DimBrush}"
+                                                       Visibility="{Binding SubVisibility}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Discord}" FontWeight="SemiBold"
+                                                   Foreground="{Binding DiscordBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding YouTube}" FontWeight="SemiBold"
+                                                   Foreground="{Binding YouTubeBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding Google}" FontWeight="SemiBold"
+                                                   Foreground="{Binding GoogleBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="4" Text="{Binding Cloudflare}" FontWeight="SemiBold"
+                                                   Foreground="{Binding CloudflareBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="5" Text="{Binding Score}" FontWeight="SemiBold"
+                                                   Foreground="{Binding ScoreBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <Grid Grid.Row="5" Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="ApplyBestBtn" Style="{StaticResource PrimaryButton}"
+                            Content="Применить лучшую" IsEnabled="False" Click="ApplyBest_Click"/>
+                    <TextBlock x:Name="BestText" Grid.Column="1" Style="{StaticResource Muted}"
+                               VerticalAlignment="Center" Margin="14,0,0,0"
+                               Text="Лучшая стратегия появится здесь после теста."/>
+                </Grid>
+            </Grid>
+
+            <!-- SETTINGS -->
+            <ScrollViewer x:Name="SettingsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="32,26,32,30">
+                    <TextBlock Style="{StaticResource H1}" Text="Настройки"/>
+                    <TextBlock Style="{StaticResource Muted}" Text="Движок, автозапуск и поведение приложения"
+                               Margin="0,4,0,20"/>
+
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Движок zapret"/>
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,12"
+                                       Text="Zalt управляет дистрибутивом Flowseal (ядро zapret2, winws2.exe)."/>
+                            <Border Background="{StaticResource InputBrush}" CornerRadius="10" Padding="12,10"
+                                    BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                                <TextBlock x:Name="SettingsPathText" Text="—" FontFamily="{StaticResource MonoFont}"
+                                           FontSize="11.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"/>
+                            </Border>
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button Style="{StaticResource GhostButton}" Content="Скачать / обновить"
+                                        Click="Download_Click"/>
+                                <Button Style="{StaticResource GhostButton}" Content="Открыть папку"
+                                        Margin="8,0,0,0" Click="OpenZapretFolder_Click"/>
+                                <Button Style="{StaticResource GhostButton}" Content="Сменить папку"
+                                        Margin="8,0,0,0" Click="ChooseFolder_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource H2}" Text="Автозапуск"/>
+                                <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0"
+                                           Text="При входе в Windows Zalt запустится в трее и включит выбранную стратегию."/>
+                            </StackPanel>
+                            <CheckBox x:Name="SettingsAutoStartToggle" Grid.Column="1" AutomationProperties.Name="Автозапуск (настройки)"
+                                      Style="{StaticResource ToggleSwitch}" VerticalAlignment="Center"
+                                      Checked="AutoStart_Checked" Unchecked="AutoStart_Unchecked"/>
+                        </Grid>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Поведение" Margin="0,0,0,6"/>
+                            <Grid Margin="0,8,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Сворачивать в трей при закрытии" FontSize="13.5"/>
+                                    <TextBlock Text="Обход продолжит работать, пока Zalt в трее" Style="{StaticResource Muted}" FontSize="11.5" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <CheckBox x:Name="CloseToTrayToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                          VerticalAlignment="Center" Checked="CloseToTray_Checked" Unchecked="CloseToTray_Unchecked"/>
+                            </Grid>
+                            <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,4"/>
+                            <Grid Margin="0,8,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Запускать свёрнутым" FontSize="13.5"/>
+                                    <TextBlock Text="При старте Zalt сразу прячется в трей" Style="{StaticResource Muted}" FontSize="11.5" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <CheckBox x:Name="StartMinimizedToggle" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                          VerticalAlignment="Center" Checked="StartMinimized_Checked" Unchecked="StartMinimized_Unchecked"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Диагностика"/>
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,12"
+                                       Text="Если что-то не работает — загляните в лог."/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource GhostButton}" Content="Открыть лог"
+                                        Click="OpenLog_Click"/>
+                                <Button Style="{StaticResource GhostButton}" Content="Папка настроек"
+                                        Margin="8,0,0,0" Click="OpenAppData_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource Muted}" Margin="2,18,0,0"
+                               Text="Zalt 1.0 · WPF / .NET 10 · движок zapret2 (Flowseal). Zalt не меняет файлы движка, а запускает его стратегии."/>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>
