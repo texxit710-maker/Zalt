@@ -154,7 +154,7 @@
                                        Foreground="{StaticResource MutedBrush}" Margin="8,0,0,0"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="Zalt 1.3.3 · zapret2" FontSize="10.5" Foreground="{StaticResource DimBrush}"
+                    <TextBlock Text="Zalt 1.3.4 · zapret2" FontSize="10.5" Foreground="{StaticResource DimBrush}"
                                Margin="4,10,0,0"/>
                 </StackPanel>
             </Grid>
