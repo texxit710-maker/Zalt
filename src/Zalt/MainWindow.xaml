@@ -154,7 +154,7 @@
                                        Foreground="{StaticResource MutedBrush}" Margin="8,0,0,0"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="Zalt 1.3 · zapret2" FontSize="10.5" Foreground="{StaticResource DimBrush}"
+                    <TextBlock Text="Zalt 1.3.1 · zapret2" FontSize="10.5" Foreground="{StaticResource DimBrush}"
                                Margin="4,10,0,0"/>
                 </StackPanel>
             </Grid>
@@ -312,7 +312,7 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13.5"/>
+                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13.5" Foreground="{StaticResource TextBrush}"/>
                                     <TextBlock Text="{Binding FileName}" FontSize="11.5" FontWeight="Medium"
                                                Foreground="{StaticResource DimBrush}" Margin="0,2,0,0"/>
                                 </StackPanel>
@@ -385,7 +385,7 @@
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="{Binding}" FontSize="12.5" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding}" FontSize="12.5" VerticalAlignment="Center" Foreground="{StaticResource TextBrush}"/>
                                                     <Button Grid.Column="1" Style="{StaticResource SubtleButton}" Content="✕"
                                                             Tag="{Binding}" Click="RemoveGeneralDomain_Click" Padding="6,2" Margin="6,0,0,0"/>
                                                 </Grid>
@@ -430,7 +430,7 @@
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock Text="{Binding}" FontSize="12.5" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding}" FontSize="12.5" VerticalAlignment="Center" Foreground="{StaticResource TextBrush}"/>
                                                     <Button Grid.Column="1" Style="{StaticResource SubtleButton}" Content="✕"
                                                             Tag="{Binding}" Click="RemoveExcludeDomain_Click" Padding="6,2" Margin="6,0,0,0"/>
                                                 </Grid>
@@ -545,7 +545,7 @@
                                             <ColumnDefinition Width="90"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel>
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13"/>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextBrush}"/>
                                             <TextBlock Text="{Binding Sub}" FontSize="10.5"
                                                        Foreground="{StaticResource DimBrush}"
                                                        Visibility="{Binding SubVisibility}" TextTrimming="CharacterEllipsis"/>

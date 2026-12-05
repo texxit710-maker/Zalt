@@ -35,6 +35,7 @@
 
     <Style TargetType="TextBlock">
         <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
     </Style>
 
     <!-- Typography -->
@@ -238,76 +239,81 @@
     </Style>
 
     <!-- Power button -->
-    <Style x:Key="PowerToggle" TargetType="ToggleButton">
+        <Style x:Key="PowerToggle" TargetType="ToggleButton">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Grid Width="120" Height="120" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+                    <Grid RenderTransformOrigin="0.5,0.5">
                         <Grid.RenderTransform>
                             <ScaleTransform x:Name="PowerScale" ScaleX="1" ScaleY="1"/>
                         </Grid.RenderTransform>
-                        <Ellipse x:Name="Glow" Fill="{DynamicResource AccentGradient}" Opacity="0"/>
-                        <Ellipse x:Name="Pulse" Margin="10" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2"
-                                 Opacity="0" RenderTransformOrigin="0.5,0.5">
-                            <Ellipse.RenderTransform>
+                        <Border x:Name="Glow" CornerRadius="30" Background="{DynamicResource AccentGradient}"
+                                Opacity="0" Margin="-6"/>
+                        <Border x:Name="Pulse" CornerRadius="30" BorderThickness="2"
+                                BorderBrush="{DynamicResource AccentBrush}" Opacity="0" Margin="-6"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
                                 <ScaleTransform x:Name="PulseScale" ScaleX="1" ScaleY="1"/>
-                            </Ellipse.RenderTransform>
-                        </Ellipse>
-                        <Border x:Name="Ring" CornerRadius="60" BorderThickness="1"
-                                BorderBrush="{DynamicResource LineBrush}" Background="{DynamicResource InputBrush}" Margin="10">
-                            <Border x:Name="Core" CornerRadius="50" Margin="8" Background="{DynamicResource CardBrush}">
+                            </Border.RenderTransform>
+                        </Border>
+                        <Border x:Name="Shell" CornerRadius="28" BorderThickness="1" Padding="22,12"
+                                MinWidth="210" Background="{DynamicResource InputBrush}"
+                                BorderBrush="{DynamicResource LineBrush}">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <TextBlock x:Name="Glyph" Text="&#xE7E8;" FontFamily="Segoe MDL2 Assets"
-                                           FontSize="36" Foreground="{StaticResource MutedBrush}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
+                                           FontSize="20" Foreground="{StaticResource TextBrush}"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock x:Name="Label" Text="Включить обход" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextBrush}" Margin="10,0,0,0"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource TextBrush}"/>
+                            <Setter TargetName="Shell" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Core" Property="Background" Value="{DynamicResource AccentGradient}"/>
-                            <Setter TargetName="Glyph" Property="Foreground" Value="#FFFFFF"/>
-                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            <Setter TargetName="Glow" Property="Opacity" Value="0.28"/>
+                            <Setter TargetName="Shell" Property="Background" Value="{DynamicResource AccentGradient}"/>
+                            <Setter TargetName="Shell" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            <Setter TargetName="Label" Property="Text" Value="Выключить обход"/>
+                            <Setter TargetName="Glow" Property="Opacity" Value="0.22"/>
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Glow"
                                                                        Storyboard.TargetProperty="Opacity">
                                             <LinearDoubleKeyFrame KeyTime="0:0:0" Value="0"/>
-                                            <EasingDoubleKeyFrame KeyTime="0:0:0.22" Value="0.6"/>
-                                            <EasingDoubleKeyFrame KeyTime="0:0:0.55" Value="0.28"/>
+                                            <EasingDoubleKeyFrame KeyTime="0:0:0.22" Value="0.55"/>
+                                            <EasingDoubleKeyFrame KeyTime="0:0:0.55" Value="0.22"/>
                                         </DoubleAnimationUsingKeyFrames>
                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PowerScale"
                                                                        Storyboard.TargetProperty="ScaleX">
                                             <EasingDoubleKeyFrame KeyTime="0:0:0" Value="1"/>
-                                            <EasingDoubleKeyFrame KeyTime="0:0:0.18" Value="1.07"/>
+                                            <EasingDoubleKeyFrame KeyTime="0:0:0.18" Value="1.05"/>
                                             <EasingDoubleKeyFrame KeyTime="0:0:0.42" Value="1"/>
                                         </DoubleAnimationUsingKeyFrames>
                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PowerScale"
                                                                        Storyboard.TargetProperty="ScaleY">
                                             <EasingDoubleKeyFrame KeyTime="0:0:0" Value="1"/>
-                                            <EasingDoubleKeyFrame KeyTime="0:0:0.18" Value="1.07"/>
+                                            <EasingDoubleKeyFrame KeyTime="0:0:0.18" Value="1.05"/>
                                             <EasingDoubleKeyFrame KeyTime="0:0:0.42" Value="1"/>
                                         </DoubleAnimationUsingKeyFrames>
                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Pulse"
                                                                        Storyboard.TargetProperty="Opacity">
-                                            <EasingDoubleKeyFrame KeyTime="0:0:0" Value="0.65"/>
+                                            <EasingDoubleKeyFrame KeyTime="0:0:0" Value="0.6"/>
                                             <EasingDoubleKeyFrame KeyTime="0:0:0.5" Value="0"/>
                                         </DoubleAnimationUsingKeyFrames>
                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PulseScale"
                                                                        Storyboard.TargetProperty="ScaleX">
                                             <EasingDoubleKeyFrame KeyTime="0:0:0" Value="1"/>
-                                            <EasingDoubleKeyFrame KeyTime="0:0:0.5" Value="1.45"/>
+                                            <EasingDoubleKeyFrame KeyTime="0:0:0.5" Value="1.18"/>
                                         </DoubleAnimationUsingKeyFrames>
                                         <DoubleAnimationUsingKeyFrames Storyboard.TargetName="PulseScale"
                                                                        Storyboard.TargetProperty="ScaleY">
                                             <EasingDoubleKeyFrame KeyTime="0:0:0" Value="1"/>
-                                            <EasingDoubleKeyFrame KeyTime="0:0:0.5" Value="1.45"/>
+                                            <EasingDoubleKeyFrame KeyTime="0:0:0.5" Value="1.18"/>
                                         </DoubleAnimationUsingKeyFrames>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -315,7 +321,7 @@
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="Glow" Property="Opacity" Value="0"/>
-                            <Setter Property="Opacity" Value="0.5"/>
+                            <Setter Property="Opacity" Value="0.6"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
