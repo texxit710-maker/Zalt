@@ -88,7 +88,7 @@
                                        Foreground="{StaticResource MutedBrush}" Margin="8,0,0,0"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="Zalt 1.1 · zapret2" FontSize="10.5" Foreground="{StaticResource DimBrush}"
+                    <TextBlock Text="Zalt 1.2 · zapret2" FontSize="10.5" Foreground="{StaticResource DimBrush}"
                                Margin="4,10,0,0"/>
                 </StackPanel>
             </Grid>
@@ -616,8 +616,24 @@
                         </StackPanel>
                     </Border>
 
+                    <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource H2}" Text="О программе"/>
+                                <TextBlock x:Name="VersionText" Style="{StaticResource Muted}" Margin="0,6,0,0" Text="Zalt"/>
+                                <TextBlock x:Name="UpdateStatus" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource GhostButton}" Content="Проверить обновления"
+                                    VerticalAlignment="Center" Click="CheckUpdates_Click"/>
+                        </Grid>
+                    </Border>
+
                     <TextBlock Style="{StaticResource Muted}" Margin="2,18,0,0"
-                               Text="Zalt 1.1 · WPF / .NET 10 · движок zapret2 (Flowseal). Zalt не меняет файлы движка, а запускает его стратегии."/>
+                               Text="Zalt · WPF / .NET 10 · движок zapret2 (Flowseal). Zalt не меняет файлы движка, а запускает его стратегии."/>
                 </StackPanel>
             </ScrollViewer>
         </Grid>

@@ -112,16 +112,18 @@ public sealed class ZapretService
 
         for (var attempt = 0; attempt < 25; attempt++)
         {
-            var hwnd = FindWindow(null, title);
-            if (hwnd != IntPtr.Zero)
-            {
-                ShowWindow(hwnd, 0);
-                Log.Write($"hid console window: {title}");
-                return;
-            }
-
+            if (FindWindow(null, title) != IntPtr.Zero) break;
             Thread.Sleep(100);
         }
+
+        HideAllZapretConsoles();
+    }
+
+    public void HideConsoleWindows() => HideAllZapretConsoles();
+
+    private static void HideAllZapretConsoles()
+    {
+        var hidden = 0;
 
         EnumWindows((h, _) =>
         {
@@ -135,11 +137,13 @@ public sealed class ZapretService
             if (windowTitle.StartsWith("zapret:", StringComparison.OrdinalIgnoreCase))
             {
                 ShowWindow(h, 0);
-                Log.Write($"hid console window (fallback): {windowTitle}");
+                hidden++;
             }
 
             return true;
         }, IntPtr.Zero);
+
+        if (hidden > 0) Log.Write($"hid {hidden} zapret console window(s)");
     }
     public async Task<(bool Ok, string Log)> StartAsync(string fileName, CancellationToken ct = default)
     {
@@ -368,20 +372,65 @@ public sealed class ZapretService
                        ?? throw new InvalidOperationException("В архиве не найден bin\\winws2.exe.");
 
             Stop();
-            if (System.IO.Directory.Exists(ManagedDir)) System.IO.Directory.Delete(ManagedDir, true);
-            CopyDirectory(root, ManagedDir);
 
-            _settings.Current.ZapretDir = ManagedDir;
+            var target = CreateInstallDir();
+            try
+            {
+                CopyDirectory(root, target);
+            }
+            catch
+            {
+                TryDeleteDir(target);
+                throw;
+            }
+
+            if (!File.Exists(Path.Combine(target, "bin", "winws2.exe")))
+                throw new InvalidOperationException("Не удалось установить zapret: winws2.exe отсутствует.");
+
+            var previous = _settings.Current.ZapretDir;
+            _settings.Current.ZapretDir = target;
             _settings.Save();
+
+            if (!string.IsNullOrWhiteSpace(previous) &&
+                !string.Equals(previous, target, StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    if (System.IO.Directory.Exists(previous)) System.IO.Directory.Delete(previous, true);
+                }
+                catch (Exception ex)
+                {
+                    // The WinDivert driver may still lock its .sys file — keep the old folder.
+                    Log.Write($"old zapret folder kept: {ex.Message}");
+                }
+            }
+
             progress?.Report(1);
-            Log.Write($"zapret downloaded to {ManagedDir}");
-            return ManagedDir;
+            Log.Write($"zapret downloaded to {target}");
+            return target;
         }
         finally
         {
             TryDeleteFile(tempZip);
             TryDeleteDir(tempDir);
         }
+    }
+
+    private static string CreateInstallDir()
+    {
+        var baseDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Zalt");
+        System.IO.Directory.CreateDirectory(baseDir);
+
+        var name = "zapret-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        var dir = Path.Combine(baseDir, name);
+        var index = 1;
+        while (System.IO.Directory.Exists(dir))
+        {
+            dir = Path.Combine(baseDir, name + "-" + index++);
+        }
+
+        return dir;
     }
 
     private static string? FindZapretRoot(string dir)

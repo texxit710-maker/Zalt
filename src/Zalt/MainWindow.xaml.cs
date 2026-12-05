@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
@@ -69,6 +69,7 @@ public partial class MainWindow : Window
 
         ThemeService.Apply(_settings.Current.AccentKey, _settings.Current.BackdropKey);
         BuildThemePickers();
+        VersionText.Text = $"Zalt {UpdateService.CurrentVersionText} · движок zapret2";
 
         _statusTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
         _statusTimer.Tick += (_, _) => RefreshStatus();
@@ -86,6 +87,7 @@ public partial class MainWindow : Window
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         InitTray();
+        _zapret.HideConsoleWindows();
 
         if (_settings.Current.AutoStart)
         {
@@ -677,6 +679,40 @@ public partial class MainWindow : Window
         Process.Start(new ProcessStartInfo("explorer.exe", Log.Dir) { UseShellExecute = true });
     }
 
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.Button button) button.IsEnabled = false;
+        UpdateStatus.Text = "Проверяю обновления…";
+
+        try
+        {
+            var update = await UpdateService.CheckAsync();
+            if (update is null)
+            {
+                UpdateStatus.Text = "У вас последняя версия.";
+                return;
+            }
+
+            UpdateStatus.Text = $"Доступна версия {update.Tag}";
+            var answer = System.Windows.MessageBox.Show(this,
+                $"Вышла новая версия Zalt — {update.Tag}.\n\nОткрыть страницу загрузки?",
+                "Zalt", MessageBoxButton.YesNo, MessageBoxImage.Information);
+
+            if (answer == MessageBoxResult.Yes)
+            {
+                Process.Start(new ProcessStartInfo(update.Url) { UseShellExecute = true });
+            }
+        }
+        catch (Exception ex)
+        {
+            UpdateStatus.Text = "Не удалось проверить обновления.";
+            Log.Write("update check failed: " + ex.Message);
+        }
+        finally
+        {
+            if (sender is System.Windows.Controls.Button b) b.IsEnabled = true;
+        }
+    }
     private void OpenLog_Click(object sender, RoutedEventArgs e)
     {
         if (!File.Exists(Log.FilePath))
