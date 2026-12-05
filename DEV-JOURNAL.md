@@ -25,6 +25,8 @@
   - автозапуск: задача создаётся/удаляется, команда `Zalt.exe --autostart`, RunLevel Highest;
   - закрытие в трей (процесс жив, окно скрыто).
 - Публикация: self-contained win-x64 в `dist\Zalt`, zip `dist\Zalt-1.0-win-x64.zip` (~70 МБ).
+- Single-file: `dist-single\Zalt.exe` (~72 МБ, сжатие включено), проверен запуск.
+- GitHub: https://github.com/texxit710-maker/Zalt, релиз v1.0.0 с `Zalt.exe`.
 
 ## Дальше (идеи)
 - Проверка обновлений zapret из UI.
